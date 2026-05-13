@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Salesforce Auth</title></head>
+<body>
+<script>
+  const p = new URLSearchParams(window.location.search);
+  if (window.opener) {
+    window.opener.postMessage({
+      code: p.get("code"),
+      state: p.get("state"),
+      error: p.get("error")
+    }, "https://claude.ai");
+    window.close();
+  } else {
+    document.body.innerText = "Authentication complete. You may close this window.";
+  }
+</script>
+</body>
+</html>
