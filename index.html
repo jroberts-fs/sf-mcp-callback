@@ -20,7 +20,7 @@ p{font-size:14px;color:#555;line-height:1.6;margin:0 0 16px}
 <body>
 <div id="app"><div class="spin">&#9676;</div><p>Completing authorization...</p></div>
 <script>
-var RELAY="https://dirty-shrimp-50.jroberts-fs.deno.net";
+var RELAY="https://frontsteps-insight.jroberts-fs.deno.net";
 var p=new URLSearchParams(location.search);
 var code=p.get("code"),state=p.get("state"),error=p.get("error");
 var el=document.getElementById("app");
@@ -33,7 +33,7 @@ else{
     fetch(RELAY+"/"+sessionId,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,verifier:verifier})})
     .then(function(r){return r.json().then(function(d){return{ok:r.ok,data:d};});})
     .then(function(res){
-      if(res.ok&&res.data.token){
+      if(res.ok&&res.data.ok){
         window._t=res.data.token;
         el.innerHTML='<span class="ok">&#10003;</span><h2>Authorization complete</h2><p>Copy your token, then return to FRONTSTEPS Insight and paste it.</p>'
           +'<button class="copy-btn" id="cb" onclick="doCopy()">Copy token</button>'
