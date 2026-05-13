@@ -3,13 +3,18 @@
 <head>
 <title>Salesforce Auth</title>
 <style>
-body{font-family:-apple-system,sans-serif;max-width:440px;margin:80px auto;padding:24px;color:#1a1a1a;text-align:center}
+body{font-family:-apple-system,sans-serif;max-width:480px;margin:60px auto;padding:24px;color:#1a1a1a;text-align:center}
 h2{font-size:20px;font-weight:600;margin-bottom:8px}
-p{font-size:14px;color:#555;line-height:1.6}
+p{font-size:14px;color:#555;line-height:1.6;margin:0 0 16px}
 .ok{color:#00884d;font-size:48px;margin-bottom:12px;display:block}
 .err{color:#cc0000}
 .spin{display:inline-block;font-size:28px;animation:sp 1s linear infinite;margin-bottom:12px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.copy-btn{padding:10px 28px;font-size:15px;font-weight:600;background:#0070d2;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:16px}
+.copy-btn.copied{background:#00884d}
+.steps{background:#f0f4ff;border:1px solid #c8d8f0;border-radius:6px;padding:12px 16px;text-align:left;font-size:13px;color:#333}
+.steps ol{margin:4px 0;padding-left:18px}
+.steps li{margin:5px 0}
 </style>
 </head>
 <body>
@@ -19,25 +24,28 @@ var RELAY="https://dirty-shrimp-50.jroberts-fs.deno.net";
 var p=new URLSearchParams(location.search);
 var code=p.get("code"),state=p.get("state"),error=p.get("error");
 var el=document.getElementById("app");
-if(error){el.innerHTML="<h2 class=err>Authorization failed</h2><p>"+error+"</p>";}
-else if(!code||!state){el.innerHTML="<h2 class=err>Missing parameters</h2>";}
+if(error){el.innerHTML="<h2 class='err'>Authorization failed</h2><p>"+error+"</p>";}
+else if(!code||!state){el.innerHTML="<h2 class='err'>Missing parameters</h2>";}
 else{
-  var parts=state.split("|");
-  var verifier=parts[0],sessionId=parts[1];
-  if(!verifier||!sessionId){el.innerHTML="<h2 class=err>Invalid state</h2>";}
+  var parts=state.split("|"),verifier=parts[0],sessionId=parts[1];
+  if(!verifier||!sessionId){el.innerHTML="<h2 class='err'>Invalid state</h2>";}
   else{
-    fetch(RELAY+"/"+sessionId,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({code:code,verifier:verifier})
+    fetch(RELAY+"/"+sessionId,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,verifier:verifier})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,data:d};});})
+    .then(function(res){
+      if(res.ok&&res.data.token){
+        window._t=res.data.token;
+        el.innerHTML='<span class="ok">&#10003;</span><h2>Authorization complete</h2><p>Copy your token, then return to FRONTSTEPS Insight and paste it.</p>'
+          +'<button class="copy-btn" id="cb" onclick="doCopy()">Copy token</button>'
+          +'<div class="steps"><ol><li>Return to the FRONTSTEPS Insight tab</li><li>Paste the token into the field and click <strong>Connect</strong></li></ol></div>';
+      } else {
+        el.innerHTML='<h2 class="err">Exchange failed</h2><pre style="font-size:11px;text-align:left">'+JSON.stringify(res.data,null,2)+'</pre>';
+      }
     })
-    .then(function(r){
-      if(r.ok){el.innerHTML="<span class=ok>&#10003;</span><h2>Authorization complete</h2><p>Return to the FRONTSTEPS Insight app &mdash; you are now connected.</p>";}
-      else{return r.json().then(function(e){el.innerHTML="<h2 class=err>Exchange failed</h2><pre style=font-size:11px;text-align:left>"+JSON.stringify(e,null,2)+"</pre>";});}
-    })
-    .catch(function(e){el.innerHTML="<h2 class=err>Error: "+e.message+"</h2>";});
+    .catch(function(e){el.innerHTML="<h2 class='err'>Network error: "+e.message+"</h2>";});
   }
 }
+function doCopy(){navigator.clipboard.writeText(window._t).then(function(){var b=document.getElementById("cb");b.textContent="Copied!";b.className="copy-btn copied";});}
 </script>
 </body>
 </html>
