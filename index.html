@@ -34,10 +34,7 @@ else{
     .then(function(r){return r.json().then(function(d){return{ok:r.ok,data:d};});})
     .then(function(res){
       if(res.ok&&res.data.ok){
-        window._t=res.data.token;
-        el.innerHTML='<span class="ok">&#10003;</span><h2>Authorization complete</h2><p>Copy your token, then return to FRONTSTEPS Insight and paste it.</p>'
-          +'<button class="copy-btn" id="cb" onclick="doCopy()">Copy token</button>'
-          +'<div class="steps"><ol><li>Return to the FRONTSTEPS Insight tab</li><li>Paste the token into the field and click <strong>Connect</strong></li></ol></div>';
+        el.innerHTML='<span class="ok">&#10003;</span><h2>Authorization complete</h2><p>Return to FRONTSTEPS Insight — the app will connect automatically.</p>';
       } else {
         el.innerHTML='<h2 class="err">Exchange failed</h2><pre style="font-size:11px;text-align:left">'+JSON.stringify(res.data,null,2)+'</pre>';
       }
